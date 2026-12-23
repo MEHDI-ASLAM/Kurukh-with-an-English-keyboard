@@ -137,8 +137,6 @@
       </div>
       <div class="tag">PILOT · V1</div>
     </header>
-
-
     <div class="stack">
       <section class="card" aria-labelledby="romanLabel">
         <div class="section-head">
@@ -220,15 +218,15 @@
               <table class="map-table"><tbody>
                 <tr><td>k / kh / g / gh</td><td>क / ख / ग / घ</td></tr>
                 <tr><td>x</td><td>ख़</td></tr>
-                <tr><td>c / ch / j / jh</td><td>च / छ / ज / झ</td></tr>
+                <tr><td>c or ch / chh / j / jh</td><td>च / छ / ज / झ</td></tr>
                 <tr><td>t / th</td><td>त / थ</td></tr>
                 <tr><td>ṭ / ṭh (or T / Th)</td><td>ट / ठ</td></tr>
                 <tr><td>d / dh</td><td>द / ध</td></tr>
                 <tr><td>ḍ / ḍh (or D / Dh)</td><td>ड / ढ</td></tr>
                 <tr><td>p / ph / b / bh</td><td>प / फ / ब / भ</td></tr>
                 <tr><td>m / n / ṇ</td><td>म / न / ण</td></tr>
-                <tr><td>ṅ / ñ (or ng / ny)</td><td>ङ / ञ</td></tr>
-                <tr><td>r / ṛ (or R) / rh</td><td>र / ड़ / र्ह</td></tr>
+                <tr><td>ṅ / ñ / ng</td><td>ङ / ञ / ंग</td></tr>
+                <tr><td>r / ṛ (or R) / ṛh (Rh)</td><td>र / ड़ / ढ़</td></tr>
                 <tr><td>l / y / w / v</td><td>ल / य / व / व</td></tr>
                 <tr><td>s / ś / ṣ / sh / h</td><td>स / श / ष / श / ह</td></tr>
               </tbody></table>
@@ -237,20 +235,20 @@
               <div class="map-group-title">Vowels and marks</div>
               <table class="map-table"><tbody>
                 <tr><td>a / ā (aa)</td><td>अ / आ</td></tr>
-                <tr><td>i / ī (ii)</td><td>इ / ई</td></tr>
-                <tr><td>u / ū (uu)</td><td>उ / ऊ</td></tr>
-                <tr><td>e / ē (ee)</td><td>ए / ए*</td></tr>
-                <tr><td>o / ō (oo)</td><td>ओ / ओ*</td></tr>
+                <tr><td>i / ī (ii, ee)</td><td>इ / ई</td></tr>
+                <tr><td>u / ū (uu, oo)</td><td>उ / ऊ</td></tr>
+                <tr><td>e / ē</td><td>ए / ए*</td></tr>
+                <tr><td>o / ō</td><td>ओ / ओ*</td></tr>
                 <tr><td>ai / au</td><td>ऐ / औ</td></tr>
                 <tr><td>ã / ẽ / ĩ / õ / ũ</td><td>ँ / ँ / ँ / ँ / ँ</td></tr>
                 <tr><td>a~ / e~ etc.</td><td>Vowel + ँ</td></tr>
                 <tr><td>' (glottal stop)</td><td>'</td></tr>
                 <tr><td>space / punctuation</td><td>preserved</td></tr>
               </tbody></table>
-              <p class="hint" style="margin-top:8px">* Devanagari does not reliably preserve every short/long e and o distinction with this simple mapping. Review words containing ē/ō (or ee/oo) against an approved Kurukh word list.</p>
+              <p class="hint" style="margin-top:8px">* Devanagari does not reliably preserve every short/long e and o distinction with this simple mapping. Review words containing ē/ō against an approved Kurukh word list.</p>
             </div>
           </div>
-          <p class="hint" style="margin:14px 0 0">The converter uses longest-match-first parsing, independent vowels at word start, dependent vowel signs after consonants, and a virama when a consonant cluster is typed. Unknown characters are preserved rather than silently deleted.</p>
+          <p class="hint" style="margin:14px 0 0">The converter uses longest-match-first parsing, independent vowels at word start, dependent vowel signs after consonants, and joins consonants only when doubled, in pairs such as न्त, म्ब and स्त, or at the start of a word. A final a is written ा and a final i is written ी. Unknown characters are preserved rather than silently deleted.</p>
         </div>
       </details>
     </section>
@@ -265,24 +263,24 @@
     // for retroflex sounds; Unicode diacritics are preferred where available.
     const CONSONANTS = {
       'ṭh': 'ठ', 'ḍh': 'ढ', 'Th': 'ठ', 'Dh': 'ढ',
-      'kh': 'ख', 'gh': 'घ', 'ch': 'छ', 'jh': 'झ',
+      'kh': 'ख', 'gh': 'घ', 'chh': 'छ', 'ch': 'च', 'jh': 'झ',
       'th': 'थ', 'dh': 'ध', 'ph': 'फ', 'bh': 'भ',
-      'ng': 'ङ', 'ny': 'ञ', 'sh': 'श',
+      'ng': 'ंग', 'sh': 'श',
       'ṭ': 'ट', 'ḍ': 'ड', 'ṇ': 'ण', 'ṅ': 'ङ', 'ñ': 'ञ',
       'T': 'ट', 'D': 'ड', 'N': 'ण', 'R': 'ड़',
       'x': 'ख़', 'k': 'क', 'g': 'ग', 'c': 'च', 'j': 'ज',
       't': 'त', 'd': 'द', 'p': 'प', 'b': 'ब', 'm': 'म', 'n': 'न',
       'r': 'र', 'ṛ': 'ड़', 'l': 'ल', 'y': 'य', 'w': 'व', 'v': 'व',
       's': 'स', 'ś': 'श', 'ṣ': 'ष', 'h': 'ह', 'f': 'फ़',
-      'rh': 'र्ह'
+      'ṛh': 'ढ़', 'Rh': 'ढ़', 'z': 'ज़'
     };
 
     const VOWELS = {
       'ā': { independent: 'आ', sign: 'ा', long: false }, 'aa': { independent: 'आ', sign: 'ा', long: false },
       'ī': { independent: 'ई', sign: 'ी', long: false }, 'ii': { independent: 'ई', sign: 'ी', long: false },
       'ū': { independent: 'ऊ', sign: 'ू', long: false }, 'uu': { independent: 'ऊ', sign: 'ू', long: false },
-      'ē': { independent: 'ए', sign: 'े', long: true }, 'ee': { independent: 'ए', sign: 'े', long: true },
-      'ō': { independent: 'ओ', sign: 'ो', long: true }, 'oo': { independent: 'ओ', sign: 'ो', long: true },
+      'ē': { independent: 'ए', sign: 'े', long: true }, 'ee': { independent: 'ई', sign: 'ी', long: false },
+      'ō': { independent: 'ओ', sign: 'ो', long: true }, 'oo': { independent: 'ऊ', sign: 'ू', long: false },
       'ai': { independent: 'ऐ', sign: 'ै', long: false }, 'au': { independent: 'औ', sign: 'ौ', long: false },
       'a': { independent: 'अ', sign: '', long: false },
       'i': { independent: 'इ', sign: 'ि', long: false },
@@ -295,8 +293,8 @@
       'ā̃': { independent: 'आँ', sign: 'ाँ' }, 'aã': { independent: 'आँ', sign: 'ाँ' }, 'aa~': { independent: 'आँ', sign: 'ाँ' },
       'ī̃': { independent: 'ईँ', sign: 'ीँ' }, 'iĩ': { independent: 'ईँ', sign: 'ीँ' }, 'ii~': { independent: 'ईँ', sign: 'ीँ' },
       'ū̃': { independent: 'ऊँ', sign: 'ूँ' }, 'uũ': { independent: 'ऊँ', sign: 'ूँ' }, 'uu~': { independent: 'ऊँ', sign: 'ूँ' },
-      'ē̃': { independent: 'एँ', sign: 'ेँ' }, 'eẽ': { independent: 'एँ', sign: 'ेँ' }, 'ee~': { independent: 'एँ', sign: 'ेँ' },
-      'ō̃': { independent: 'ओँ', sign: 'ोँ' }, 'oõ': { independent: 'ओँ', sign: 'ोँ' }, 'oo~': { independent: 'ओँ', sign: 'ोँ' },
+      'ē̃': { independent: 'एँ', sign: 'ेँ' }, 'eẽ': { independent: 'एँ', sign: 'ेँ' }, 'ee~': { independent: 'ईँ', sign: 'ीँ' },
+      'ō̃': { independent: 'ओँ', sign: 'ोँ' }, 'oõ': { independent: 'ओँ', sign: 'ोँ' }, 'oo~': { independent: 'ऊँ', sign: 'ूँ' },
       'ã': { independent: 'अँ', sign: 'ँ' }, 'ĩ': { independent: 'इँ', sign: 'िँ' },
       'ũ': { independent: 'उँ', sign: 'ुँ' }, 'ẽ': { independent: 'एँ', sign: 'ेँ' }, 'õ': { independent: 'ओँ', sign: 'ोँ' },
       'a~': { independent: 'अँ', sign: 'ँ' }, 'i~': { independent: 'इँ', sign: 'िँ' },
@@ -312,8 +310,12 @@
       { key: '~', type: 'nasalModifier', data: 'ँ' }
     ].sort((a, b) => b.key.length - a.key.length);
 
+    // Kurukh writes most neighbouring consonants in full (लगदस, धरमे). These pairs are joined.
+    const JOINED = new Set('कख गघ चछ जझ टठ डढ तथ दध पफ बभ नत नथ नद नध नह मप मफ मब मभ णट णठ णड णढ सत सथ सक सप षट षठ'.split(' '));
+
     function transliterateWord(input) {
-      const text = input.normalize('NFC');
+      const text = input.normalize('NFC').replace(/\p{Lu}/gu, c => 'TDNR'.includes(c) ? c : c.toLowerCase());
+      let prevCons = '';
       let out = '';
       let i = 0;
       let pendingConsonant = false;
@@ -337,14 +339,33 @@
           continue;
         }
 
+        const next = text.slice(i + token.key.length);
         if (token.type === 'consonant') {
-          if (pendingConsonant) out += '्';
-          out += token.data;
-          pendingConsonant = true;
+          let letter = token.data;
+          if (token.key === 'ng' && i > 0 && !pendingConsonant) {
+            out += letter;
+            prevCons = 'ग';
+            pendingConsonant = next[0] !== 'h';            // enghay → एंगहय
+          } else if (token.key === 'n' && i > 0 && !pendingConsonant && /^[kcj]/.test(next)) {
+            out += 'ं';                                     // onka → ओंका
+          } else {
+            if (token.key === 'n' && /^[TDṭḍ]/.test(next)) letter = 'ण';
+            if (pendingConsonant) {
+              const wordStart = /(^|[\s\-–—])$/.test(out.slice(0, -prevCons.length));
+              if (wordStart || prevCons === letter || JOINED.has(prevCons + letter)) out += '्';
+            }
+            out += letter;
+            prevCons = letter;
+            pendingConsonant = true;
+          }
         } else if (token.type === 'vowel') {
           if (token.data.long) reviewLongEO = true;
-          if (pendingConsonant) out += token.data.sign;
-          else out += token.data.independent;
+          const wordEnd = !/^[\p{L}\p{M}~'’]/u.test(next);
+          let { sign, independent } = token.data;
+          if (wordEnd && pendingConsonant && token.key === 'a') sign = 'ा';      // kera → केरा
+          if (wordEnd && pendingConsonant && (token.key === 'a~' || token.key === 'ã')) sign = 'ाँ';
+          if (wordEnd && token.key === 'i') { sign = 'ी'; independent = 'ई'; }   // gahi → गही
+          out += pendingConsonant ? sign : independent;
           pendingConsonant = false;
         } else if (token.type === 'nasalModifier') {
           out += token.data;
@@ -493,7 +514,7 @@
       const warningLong = convertedParts.some(item => item.reviewLongEO);
       const warningUnknown = convertedParts.some(item => item.preservedUnknown);
 
-      commitHistory.push({ previousOutput: outputText.value, roman: raw });
+      commitHistory.push({ previousOutput: outputText.value, roman: raw.trim() });
       const needsSpace = outputText.value.length > 0 && !/[\s]$/.test(outputText.value);
       outputText.value += (needsSpace ? ' ' : '') + converted + separator;
       romanInput.value = '';
@@ -521,6 +542,8 @@
     });
 
     convertBtn.addEventListener('click', () => appendConverted(' '));
+    // Many Android keyboards send no usable Space keydown, so also watch the text itself.
+    romanInput.addEventListener('input', () => { if (/\s$/.test(romanInput.value)) appendConverted(' '); });
 
     document.querySelectorAll('[data-insert]').forEach(button => {
       button.addEventListener('click', () => {
