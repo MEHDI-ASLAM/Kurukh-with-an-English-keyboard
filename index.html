@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f7f9" />
+  <title>Kurukh Roman → Devanagari</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202b;
+      --muted: #647184;
+      --line: #dce2e9;
+      --panel: #ffffff;
+      --wash: #f4f6f8;
+      --brand: #214c82;
+      --brand-soft: #e9f0f8;
+      --good: #1c7a4b;
+      --warn: #8a5b12;
+      --warn-bg: #fff7e6;
+      --shadow: 0 10px 30px rgba(28, 41, 57, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #f7f8fa 0%, #eef2f6 100%);
+      min-height: 100vh;
+    }
+    .wrap { width: min(920px, 100%); margin: 0 auto; padding: 22px 16px 38px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px;
+      color: white; background: var(--brand); font-size: 20px; font-weight: 750;
+      box-shadow: 0 5px 15px rgba(33,76,130,.22);
+    }
+    .brand-name { font-weight: 750; letter-spacing: -.02em; }
+    .brand-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .tag { border: 1px solid #e5c98e; background: #fff8e9; color: #75500f; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 750; letter-spacing: .06em; white-space: nowrap; }
+    h1 { font-size: clamp(25px, 5vw, 36px); line-height: 1.12; letter-spacing: -.04em; margin: 0 0 8px; }
+    .intro { color: var(--muted); line-height: 1.55; max-width: 680px; margin: 0 0 20px; font-size: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+    .stack { display: grid; gap: 16px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    label, .section-title { font-size: 14px; font-weight: 750; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .kbd-hint { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+    kbd { font: inherit; font-size: 11px; color: #344257; border: 1px solid #cbd4df; border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; background: #f9fafb; }
+    input, textarea {
+      width: 100%; border: 1px solid #cfd7e1; border-radius: 12px; background: #fff;
+      color: var(--ink); font: inherit; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input { min-height: 54px; padding: 13px 15px; font-size: 17px; }
+    textarea { min-height: 178px; resize: vertical; padding: 14px 15px; font-size: 19px; line-height: 1.7; }
+    input:focus, textarea:focus { border-color: #6d93bf; box-shadow: 0 0 0 3px rgba(57,111,171,.12); }
+    .roman-input { letter-spacing: .01em; }
+    .output { font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif; }
+    .input-row { display: flex; gap: 9px; align-items: stretch; }
+    .input-row input { min-width: 0; flex: 1; }
+    button {
+      border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 11px;
+      min-height: 42px; padding: 9px 13px; font: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: transform .08s, background .15s, border-color .15s;
+    }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid rgba(57,111,171,.22); outline-offset: 2px; }
+    .primary { color: #fff; background: var(--brand); border-color: var(--brand); }
+    .primary:hover { background: #193e6c; }
+    .soft { background: var(--brand-soft); border-color: #d4e1ef; color: #214c82; }
+    .danger { color: #8d3333; }
+    button:disabled { opacity: .42; cursor: not-allowed; }
+    .symbol-panel { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 7px; }
+    .symbol { min-width: 41px; min-height: 37px; padding: 5px 9px; font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif; font-size: 17px; }
+    .symbol-label { width: 100%; color: var(--muted); font-size: 11px; margin-bottom: 1px; }
+    .status { margin-top: 10px; min-height: 18px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .status.good { color: var(--good); }
+    .status.warn { color: var(--warn); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .toolbar button { flex: 1 1 auto; }
+
+    .devanagari-keyboard { margin-top: 12px; padding: 12px; border: 1px solid #dce4ed; border-radius: 13px; background: #f8fafc; }
+    .keyboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .keyboard-heading strong { font-size: 12px; }
+    .keyboard-heading span { color: var(--muted); font-size: 11px; }
+    .keyboard-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .key-tab { min-height: 34px; padding: 6px 10px; font-size: 11px; }
+    .key-tab.active { color: #fff; background: var(--brand); border-color: var(--brand); }
+    .keyboard-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); gap: 6px; }
+    .dev-key { min-width: 0; min-height: 43px; padding: 5px 4px; font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif; font-size: 19px; font-weight: 600; }
+    .keyboard-actions { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .keyboard-actions button { min-height: 39px; padding: 5px; font-size: 12px; }
+    .keyboard-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .key-char { font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif; }
+    .mapping { margin-top: 16px; }
+    details { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.75); overflow: hidden; }
+    summary { cursor: pointer; padding: 14px 16px; font-size: 13px; font-weight: 750; }
+    .details-body { padding: 0 16px 16px; }
+    .notice { border: 1px solid #efdcae; background: var(--warn-bg); color: #684b18; border-radius: 11px; padding: 11px 12px; font-size: 12px; line-height: 1.5; margin: 0 0 14px; }
+    .mapping-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .map-group-title { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; margin: 2px 0 7px; }
+    .map-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .map-table td { padding: 5px 4px; border-bottom: 1px solid #edf0f3; }
+    .map-table td:nth-child(2) { font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif; font-size: 16px; text-align: right; }
+    .foot { margin-top: 16px; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
+    .toast { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px); background: #182536; color: white; padding: 10px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; box-shadow: var(--shadow); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 560px) {
+      .wrap { padding: 15px 12px 28px; }
+      .card { padding: 14px; border-radius: 15px; }
+      header { margin-bottom: 15px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .tag { font-size: 10px; padding: 5px 8px; }
+      .mapping-grid { grid-template-columns: 1fr; }
+      .input-row { display: grid; grid-template-columns: 1fr; }
+      .input-row button { width: 100%; }
+      textarea { min-height: 165px; }
+      .keyboard-actions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .keyboard-actions button { font-size: 11px; padding: 4px 2px; }
+      .dev-key { min-height: 42px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">कु</div>
+        <div>
+          <div class="brand-name">Kurukh Type</div>
+          <div class="brand-sub">Roman keyboard → Devanagari output</div>
+        </div>
+      </div>
+      <div class="tag">PILOT · V1</div>
+    </header>
+
+    <h1>Type Kurukh with an English keyboard.</h1>
+    <p class="intro">Type one Kurukh word in Roman letters and press <kbd>Space</kbd>. The word is converted into Devanagari and added to the editable result below. This tool transliterates spelling; it does not translate English into Kurukh.</p>
+
+    <div class="stack">
+      <section class="card" aria-labelledby="romanLabel">
+        <div class="section-head">
+          <label id="romanLabel" for="romanInput">1. Roman Kurukh input</label>
+          <span class="kbd-hint">Convert word: <kbd>Space</kbd></span>
+        </div>
+        <div class="input-row">
+          <input id="romanInput" class="roman-input" type="text" placeholder="Type a Kurukh word, then press Space…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Type Roman Kurukh" />
+          <button id="convertBtn" class="primary" type="button">Convert word</button>
+        </div>
+        <div class="symbol-panel" aria-label="Kurukh character shortcuts">
+          <div class="symbol-label">Special Kurukh characters · tap to insert</div>
+          <button class="symbol" type="button" data-insert="ṭ" aria-label="Insert ṭ">ṭ</button>
+          <button class="symbol" type="button" data-insert="ḍ" aria-label="Insert ḍ">ḍ</button>
+          <button class="symbol" type="button" data-insert="ṇ" aria-label="Insert ṇ">ṇ</button>
+          <button class="symbol" type="button" data-insert="ṛ" aria-label="Insert ṛ">ṛ</button>
+          <button class="symbol" type="button" data-insert="ṅ" aria-label="Insert ṅ">ṅ</button>
+          <button class="symbol" type="button" data-insert="ñ" aria-label="Insert ñ">ñ</button>
+          <button class="symbol" type="button" data-insert="ā" aria-label="Insert ā">ā</button>
+          <button class="symbol" type="button" data-insert="ī" aria-label="Insert ī">ī</button>
+          <button class="symbol" type="button" data-insert="ū" aria-label="Insert ū">ū</button>
+          <button class="symbol" type="button" data-insert="ē" aria-label="Insert ē">ē</button>
+          <button class="symbol" type="button" data-insert="ō" aria-label="Insert ō">ō</button>
+          <button class="symbol" type="button" data-insert="ã" aria-label="Insert ã">ã</button>
+          <button class="symbol" type="button" data-insert="ĩ" aria-label="Insert ĩ">ĩ</button>
+          <button class="symbol" type="button" data-insert="ũ" aria-label="Insert ũ">ũ</button>
+          <button class="symbol" type="button" data-insert="ẽ" aria-label="Insert ẽ">ẽ</button>
+          <button class="symbol" type="button" data-insert="õ" aria-label="Insert õ">õ</button>
+        </div>
+        <div id="inputStatus" class="status" aria-live="polite">Each Space commits the current Roman word. You can also tap “Convert word”.</div>
+      </section>
+
+      <section class="card" aria-labelledby="outputLabel">
+        <div class="section-head">
+          <label id="outputLabel" for="outputText">2. Kurukh in Devanagari</label>
+          <span class="hint">Editable final text</span>
+        </div>
+        <textarea id="outputText" class="output" placeholder="Converted Kurukh text will appear here. You can edit it directly…" spellcheck="false" aria-label="Editable Devanagari output"></textarea>
+        <div class="devanagari-keyboard" aria-label="On-screen Devanagari keyboard">
+          <div class="keyboard-heading">
+            <strong>Devanagari keyboard</strong>
+            <span>Tap a key to insert at the cursor</span>
+          </div>
+          <div class="keyboard-tabs" role="tablist" aria-label="Keyboard sections">
+            <button class="key-tab active" type="button" data-key-tab="consonants" role="tab" aria-selected="true">Consonants</button>
+            <button class="key-tab" type="button" data-key-tab="vowels" role="tab" aria-selected="false">Vowels & matras</button>
+            <button class="key-tab" type="button" data-key-tab="marks" role="tab" aria-selected="false">Signs</button>
+          </div>
+          <div id="devanagariKeys" class="keyboard-keys" aria-live="polite"></div>
+          <div class="keyboard-actions" aria-label="Editing keys">
+            <button type="button" data-output-insert=" ">Space</button>
+            <button type="button" data-output-insert="्" title="Virama / halant">् Halant</button>
+            <button type="button" data-output-insert="़" title="Nukta">़ Nukta</button>
+            <button type="button" data-output-newline="true" title="New line">↵</button>
+            <button type="button" data-output-backspace="true" title="Delete previous character">⌫ Delete</button>
+          </div>
+          <p class="keyboard-note">You can also use your phone's own Hindi/Devanagari keyboard in the output box. This on-screen keyboard inserts Unicode characters directly; it does not change the Roman transliteration rules.</p>
+        </div>
+        <div class="toolbar">
+          <button id="copyBtn" class="primary" type="button">Copy output</button>
+          <button id="undoBtn" class="soft" type="button" disabled>Undo last word</button>
+          <button id="clearBtn" class="danger" type="button">Clear all</button>
+        </div>
+        <div id="outputStatus" class="status" aria-live="polite">The output is plain Unicode Devanagari text and can be pasted into a Karya translation field.</div>
+      </section>
+    </div>
+
+    <section class="mapping">
+      <details>
+        <summary>View the Version 1 mapping rules</summary>
+        <div class="details-body">
+          <p class="notice"><strong>Important: pilot mapping, not yet linguistically approved.</strong> These rules are an initial, configurable transliteration convention based on published Kurukh transcription descriptions. A native Kurukh speaker/editor should validate the spellings and dialect conventions before this is used for production data.</p>
+          <div class="mapping-grid">
+            <div>
+              <div class="map-group-title">Consonants</div>
+              <table class="map-table"><tbody>
+                <tr><td>k / kh / g / gh</td><td>क / ख / ग / घ</td></tr>
+                <tr><td>x</td><td>ख़</td></tr>
+                <tr><td>c / ch / j / jh</td><td>च / छ / ज / झ</td></tr>
+                <tr><td>t / th</td><td>त / थ</td></tr>
+                <tr><td>ṭ / ṭh (or T / Th)</td><td>ट / ठ</td></tr>
+                <tr><td>d / dh</td><td>द / ध</td></tr>
+                <tr><td>ḍ / ḍh (or D / Dh)</td><td>ड / ढ</td></tr>
+                <tr><td>p / ph / b / bh</td><td>प / फ / ब / भ</td></tr>
+                <tr><td>m / n / ṇ</td><td>म / न / ण</td></tr>
+                <tr><td>ṅ / ñ (or ng / ny)</td><td>ङ / ञ</td></tr>
+                <tr><td>r / ṛ (or R) / rh</td><td>र / ड़ / र्ह</td></tr>
+                <tr><td>l / y / w / v</td><td>ल / य / व / व</td></tr>
+                <tr><td>s / ś / ṣ / sh / h</td><td>स / श / ष / श / ह</td></tr>
+              </tbody></table>
+            </div>
+            <div>
+              <div class="map-group-title">Vowels and marks</div>
+              <table class="map-table"><tbody>
+                <tr><td>a / ā (aa)</td><td>अ / आ</td></tr>
+                <tr><td>i / ī (ii)</td><td>इ / ई</td></tr>
+                <tr><td>u / ū (uu)</td><td>उ / ऊ</td></tr>
+                <tr><td>e / ē (ee)</td><td>ए / ए*</td></tr>
+                <tr><td>o / ō (oo)</td><td>ओ / ओ*</td></tr>
+                <tr><td>ai / au</td><td>ऐ / औ</td></tr>
+                <tr><td>ã / ẽ / ĩ / õ / ũ</td><td>ँ / ँ / ँ / ँ / ँ</td></tr>
+                <tr><td>a~ / e~ etc.</td><td>Vowel + ँ</td></tr>
+                <tr><td>' (glottal stop)</td><td>'</td></tr>
+                <tr><td>space / punctuation</td><td>preserved</td></tr>
+              </tbody></table>
+              <p class="hint" style="margin-top:8px">* Devanagari does not reliably preserve every short/long e and o distinction with this simple mapping. Review words containing ē/ō (or ee/oo) against an approved Kurukh word list.</p>
+            </div>
+          </div>
+          <p class="hint" style="margin:14px 0 0">The converter uses longest-match-first parsing, independent vowels at word start, dependent vowel signs after consonants, and a virama when a consonant cluster is typed. Unknown characters are preserved rather than silently deleted.</p>
+        </div>
+      </details>
+    </section>
+
+    <p class="foot">Version 1 · Runs locally in your browser · No text is uploaded or sent to a server.</p>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Kurukh → Devanagari pilot mapping. Review and version this table with native speakers.
+    // Tokens are matched longest-first. Uppercase T/D/N/R are optional ASCII shortcuts
+    // for retroflex sounds; Unicode diacritics are preferred where available.
+    const CONSONANTS = {
+      'ṭh': 'ठ', 'ḍh': 'ढ', 'Th': 'ठ', 'Dh': 'ढ',
+      'kh': 'ख', 'gh': 'घ', 'ch': 'छ', 'jh': 'झ',
+      'th': 'थ', 'dh': 'ध', 'ph': 'फ', 'bh': 'भ',
+      'ng': 'ङ', 'ny': 'ञ', 'sh': 'श',
+      'ṭ': 'ट', 'ḍ': 'ड', 'ṇ': 'ण', 'ṅ': 'ङ', 'ñ': 'ञ',
+      'T': 'ट', 'D': 'ड', 'N': 'ण', 'R': 'ड़',
+      'x': 'ख़', 'k': 'क', 'g': 'ग', 'c': 'च', 'j': 'ज',
+      't': 'त', 'd': 'द', 'p': 'प', 'b': 'ब', 'm': 'म', 'n': 'न',
+      'r': 'र', 'ṛ': 'ड़', 'l': 'ल', 'y': 'य', 'w': 'व', 'v': 'व',
+      's': 'स', 'ś': 'श', 'ṣ': 'ष', 'h': 'ह', 'f': 'फ़',
+      'rh': 'र्ह'
+    };
+
+    const VOWELS = {
+      'ā': { independent: 'आ', sign: 'ा', long: false }, 'aa': { independent: 'आ', sign: 'ा', long: false },
+      'ī': { independent: 'ई', sign: 'ी', long: false }, 'ii': { independent: 'ई', sign: 'ी', long: false },
+      'ū': { independent: 'ऊ', sign: 'ू', long: false }, 'uu': { independent: 'ऊ', sign: 'ू', long: false },
+      'ē': { independent: 'ए', sign: 'े', long: true }, 'ee': { independent: 'ए', sign: 'े', long: true },
+      'ō': { independent: 'ओ', sign: 'ो', long: true }, 'oo': { independent: 'ओ', sign: 'ो', long: true },
+      'ai': { independent: 'ऐ', sign: 'ै', long: false }, 'au': { independent: 'औ', sign: 'ौ', long: false },
+      'a': { independent: 'अ', sign: '', long: false },
+      'i': { independent: 'इ', sign: 'ि', long: false },
+      'u': { independent: 'उ', sign: 'ु', long: false },
+      'e': { independent: 'ए', sign: 'े', long: false },
+      'o': { independent: 'ओ', sign: 'ो', long: false }
+    };
+
+    const NASAL_VOWELS = {
+      'ā̃': { independent: 'आँ', sign: 'ाँ' }, 'aã': { independent: 'आँ', sign: 'ाँ' }, 'aa~': { independent: 'आँ', sign: 'ाँ' },
+      'ī̃': { independent: 'ईँ', sign: 'ीँ' }, 'iĩ': { independent: 'ईँ', sign: 'ीँ' }, 'ii~': { independent: 'ईँ', sign: 'ीँ' },
+      'ū̃': { independent: 'ऊँ', sign: 'ूँ' }, 'uũ': { independent: 'ऊँ', sign: 'ूँ' }, 'uu~': { independent: 'ऊँ', sign: 'ूँ' },
+      'ē̃': { independent: 'एँ', sign: 'ेँ' }, 'eẽ': { independent: 'एँ', sign: 'ेँ' }, 'ee~': { independent: 'एँ', sign: 'ेँ' },
+      'ō̃': { independent: 'ओँ', sign: 'ोँ' }, 'oõ': { independent: 'ओँ', sign: 'ोँ' }, 'oo~': { independent: 'ओँ', sign: 'ोँ' },
+      'ã': { independent: 'अँ', sign: 'ँ' }, 'ĩ': { independent: 'इँ', sign: 'िँ' },
+      'ũ': { independent: 'उँ', sign: 'ुँ' }, 'ẽ': { independent: 'एँ', sign: 'ेँ' }, 'õ': { independent: 'ओँ', sign: 'ोँ' },
+      'a~': { independent: 'अँ', sign: 'ँ' }, 'i~': { independent: 'इँ', sign: 'िँ' },
+      'u~': { independent: 'उँ', sign: 'ुँ' }, 'e~': { independent: 'एँ', sign: 'ेँ' }, 'o~': { independent: 'ओँ', sign: 'ोँ' }
+    };
+
+    const SPECIAL = { "'": "'", '’': "'", '-': '-', '‐': '‐', '–': '–', '—': '—' };
+    const allTokens = [
+      ...Object.keys(NASAL_VOWELS).map(key => ({ key, type: 'vowel', data: NASAL_VOWELS[key], nasal: true })),
+      ...Object.keys(CONSONANTS).map(key => ({ key, type: 'consonant', data: CONSONANTS[key] })),
+      ...Object.keys(VOWELS).map(key => ({ key, type: 'vowel', data: VOWELS[key] })),
+      ...Object.keys(SPECIAL).map(key => ({ key, type: 'literal', data: SPECIAL[key] })),
+      { key: '~', type: 'nasalModifier', data: 'ँ' }
+    ].sort((a, b) => b.key.length - a.key.length);
+
+    function transliterateWord(input) {
+      const text = input.normalize('NFC');
+      let out = '';
+      let i = 0;
+      let pendingConsonant = false;
+      let reviewLongEO = false;
+      let preservedUnknown = false;
+
+      while (i < text.length) {
+        const rest = text.slice(i);
+        const token = allTokens.find(item => rest.startsWith(item.key));
+        if (!token) {
+          const char = text[i];
+          if (/\s/.test(char)) {
+            out += char;
+            pendingConsonant = false;
+          } else {
+            if (/\p{L}/u.test(char)) preservedUnknown = true;
+            out += char;
+            pendingConsonant = false;
+          }
+          i += char.length;
+          continue;
+        }
+
+        if (token.type === 'consonant') {
+          if (pendingConsonant) out += '्';
+          out += token.data;
+          pendingConsonant = true;
+        } else if (token.type === 'vowel') {
+          if (token.data.long) reviewLongEO = true;
+          if (pendingConsonant) out += token.data.sign;
+          else out += token.data.independent;
+          pendingConsonant = false;
+        } else if (token.type === 'nasalModifier') {
+          out += token.data;
+          pendingConsonant = false;
+        } else {
+          out += token.data;
+          pendingConsonant = false;
+        }
+        i += token.key.length;
+      }
+      return { text: out, reviewLongEO, preservedUnknown };
+    }
+
+    const romanInput = document.getElementById('romanInput');
+    const outputText = document.getElementById('outputText');
+    const inputStatus = document.getElementById('inputStatus');
+    const outputStatus = document.getElementById('outputStatus');
+    const undoBtn = document.getElementById('undoBtn');
+    const convertBtn = document.getElementById('convertBtn');
+    const toast = document.getElementById('toast');
+    let commitHistory = [];
+    let editedOutputManually = false;
+    let toastTimer;
+
+    // A lightweight on-screen Devanagari keyboard for correcting the output.
+    // These are Unicode Devanagari keys, not a claim about a standardized Kurukh layout.
+    const KEYBOARD_LAYOUTS = {
+      consonants: ['क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह','ळ','ड़','ढ़','ऱ','ख़'],
+      vowels: ['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','ा','ि','ी','ु','ू','ृ','े','ै','ो','ौ'],
+      marks: ['ं','ँ','ः','़','्','ऽ','।','॥','ॐ','ॅ','ॉ','ॢ','ॣ']
+    };
+
+    const devanagariKeys = document.getElementById('devanagariKeys');
+    const keyboardTabs = document.querySelectorAll('[data-key-tab]');
+    let savedOutputSelection = { start: outputText.value.length, end: outputText.value.length };
+
+    function saveOutputSelection() {
+      if (document.activeElement === outputText) {
+        savedOutputSelection = {
+          start: outputText.selectionStart ?? outputText.value.length,
+          end: outputText.selectionEnd ?? outputText.value.length
+        };
+      }
+    }
+
+    function renderKeyboard(section) {
+      devanagariKeys.replaceChildren();
+      KEYBOARD_LAYOUTS[section].forEach(character => {
+        const key = document.createElement('button');
+        key.type = 'button';
+        key.className = 'dev-key';
+        key.textContent = character;
+        key.setAttribute('aria-label', 'Insert ' + character);
+        key.dataset.outputInsert = character;
+        key.addEventListener('pointerdown', event => event.preventDefault());
+        key.addEventListener('click', () => insertAtOutputCursor(character));
+        devanagariKeys.appendChild(key);
+      });
+      keyboardTabs.forEach(tab => {
+        const active = tab.dataset.keyTab === section;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    function insertAtOutputCursor(value) {
+      const start = document.activeElement === outputText
+        ? (outputText.selectionStart ?? savedOutputSelection.start)
+        : savedOutputSelection.start;
+      const end = document.activeElement === outputText
+        ? (outputText.selectionEnd ?? savedOutputSelection.end)
+        : savedOutputSelection.end;
+      outputText.setRangeText(value, start, end, 'end');
+      const caret = start + value.length;
+      outputText.setSelectionRange(caret, caret);
+      savedOutputSelection = { start: caret, end: caret };
+      outputText.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function previousGraphemeStart(value, caret) {
+      if (caret <= 0) return 0;
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter('hi', { granularity: 'grapheme' });
+        let previous = 0;
+        for (const part of segmenter.segment(value.slice(0, caret))) previous = part.index;
+        return previous;
+      }
+      const chars = Array.from(value.slice(0, caret));
+      chars.pop();
+      return chars.join('').length;
+    }
+
+    function deleteAtOutputCursor() {
+      let start = document.activeElement === outputText
+        ? (outputText.selectionStart ?? savedOutputSelection.start)
+        : savedOutputSelection.start;
+      let end = document.activeElement === outputText
+        ? (outputText.selectionEnd ?? savedOutputSelection.end)
+        : savedOutputSelection.end;
+      if (start === end && start > 0) start = previousGraphemeStart(outputText.value, start);
+      outputText.setRangeText('', start, end, 'end');
+      outputText.setSelectionRange(start, start);
+      savedOutputSelection = { start, end: start };
+      outputText.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    keyboardTabs.forEach(tab => {
+      tab.addEventListener('click', () => renderKeyboard(tab.dataset.keyTab));
+    });
+    document.querySelectorAll('[data-output-insert]').forEach(button => {
+      button.addEventListener('pointerdown', saveOutputSelection);
+      button.addEventListener('click', () => insertAtOutputCursor(button.dataset.outputInsert));
+    });
+    document.querySelectorAll('[data-output-newline]').forEach(button => {
+      button.addEventListener('pointerdown', saveOutputSelection);
+      button.addEventListener('click', () => insertAtOutputCursor('\n'));
+    });
+    document.querySelectorAll('[data-output-backspace]').forEach(button => {
+      button.addEventListener('pointerdown', saveOutputSelection);
+      button.addEventListener('click', deleteAtOutputCursor);
+    });
+    outputText.addEventListener('select', saveOutputSelection);
+    outputText.addEventListener('keyup', saveOutputSelection);
+    outputText.addEventListener('click', saveOutputSelection);
+    outputText.addEventListener('input', saveOutputSelection);
+    outputText.addEventListener('blur', saveOutputSelection);
+    renderKeyboard('consonants');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function updateUndo() {
+      undoBtn.disabled = commitHistory.length === 0 || editedOutputManually;
+    }
+
+    function appendConverted(separator = ' ') {
+      const raw = romanInput.value;
+      if (!raw.trim()) return;
+      const parts = raw.trim().split(/\s+/);
+      const convertedParts = parts.map(part => transliterateWord(part));
+      const converted = convertedParts.map(item => item.text).join(' ');
+      const warningLong = convertedParts.some(item => item.reviewLongEO);
+      const warningUnknown = convertedParts.some(item => item.preservedUnknown);
+
+      commitHistory.push({ previousOutput: outputText.value, roman: raw });
+      const needsSpace = outputText.value.length > 0 && !/[\s]$/.test(outputText.value);
+      outputText.value += (needsSpace ? ' ' : '') + converted + separator;
+      romanInput.value = '';
+      editedOutputManually = false;
+      updateUndo();
+
+      let status = 'Converted and added: ' + converted;
+      if (warningLong) status += ' · Review long ē/ō: plain Devanagari may not preserve the length contrast.';
+      if (warningUnknown) status += ' · An unrecognized letter was preserved; review this word.';
+      inputStatus.textContent = status;
+      inputStatus.className = 'status ' + ((warningLong || warningUnknown) ? 'warn' : 'good');
+      outputText.setSelectionRange(outputText.value.length, outputText.value.length);
+      romanInput.focus();
+    }
+
+    romanInput.addEventListener('keydown', event => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === ' ') {
+        event.preventDefault();
+        appendConverted(' ');
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        appendConverted('\n');
+      }
+    });
+
+    convertBtn.addEventListener('click', () => appendConverted(' '));
+
+    document.querySelectorAll('[data-insert]').forEach(button => {
+      button.addEventListener('click', () => {
+        const value = button.dataset.insert;
+        const start = romanInput.selectionStart ?? romanInput.value.length;
+        const end = romanInput.selectionEnd ?? romanInput.value.length;
+        romanInput.setRangeText(value, start, end, 'end');
+        romanInput.focus();
+      });
+    });
+
+    outputText.addEventListener('input', () => {
+      editedOutputManually = true;
+      updateUndo();
+      outputStatus.textContent = 'Output manually edited. Your changes will be kept.';
+    });
+
+    undoBtn.addEventListener('click', () => {
+      if (!commitHistory.length || editedOutputManually) return;
+      const last = commitHistory.pop();
+      outputText.value = last.previousOutput;
+      romanInput.value = last.roman;
+      inputStatus.textContent = 'Last word restored to the Roman input field.';
+      inputStatus.className = 'status';
+      updateUndo();
+      romanInput.focus();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      romanInput.value = '';
+      outputText.value = '';
+      commitHistory = [];
+      editedOutputManually = false;
+      inputStatus.textContent = 'Cleared. Start typing a Kurukh word.';
+      inputStatus.className = 'status';
+      outputStatus.textContent = 'The output is plain Unicode Devanagari text and can be pasted into a Karya translation field.';
+      updateUndo();
+      romanInput.focus();
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const value = outputText.value;
+      if (!value) { showToast('There is no output to copy yet.'); return; }
+      try {
+        await navigator.clipboard.writeText(value);
+        showToast('Devanagari output copied.');
+      } catch (error) {
+        outputText.focus();
+        outputText.select();
+        const ok = document.execCommand('copy');
+        showToast(ok ? 'Devanagari output copied.' : 'Select the output and copy it manually.');
+      }
+    });
+
+    // Keep a small testable API available in devtools for future mapping validation.
+    window.KurukhTransliteratorV1 = { transliterateWord, CONSONANTS, VOWELS, NASAL_VOWELS };
+  </script>
+</body>
+</html>
