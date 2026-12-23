@@ -92,6 +92,9 @@
     .keyboard-actions { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
     .keyboard-actions button { min-height: 39px; padding: 5px; font-size: 12px; }
     .keyboard-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .keyboard-details { margin-top: 12px; }
+    .keyboard-details > summary { color: var(--ink); }
+    .keyboard-details-body { padding: 0 14px 14px; }
     .key-char { font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif; }
     .mapping { margin-top: 16px; }
     details { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.75); overflow: hidden; }
@@ -176,7 +179,9 @@
           <span class="hint">Editable final text</span>
         </div>
         <textarea id="outputText" class="output" placeholder="Converted Kurukh text will appear here. You can edit it directly…" spellcheck="false" aria-label="Editable Devanagari output"></textarea>
-        <div class="devanagari-keyboard" aria-label="On-screen Devanagari keyboard">
+        <details class="keyboard-details">
+          <summary>Need to make manual corrections? Open the Devanagari keyboard</summary>
+          <div class="keyboard-details-body" aria-label="On-screen Devanagari keyboard">
           <div class="keyboard-heading">
             <strong>Devanagari keyboard</strong>
             <span>Tap a key to insert at the cursor</span>
@@ -196,6 +201,7 @@
           </div>
           <p class="keyboard-note">You can also use your phone's own Hindi/Devanagari keyboard in the output box. This on-screen keyboard inserts Unicode characters directly; it does not change the Roman transliteration rules.</p>
         </div>
+        </details>
         <div class="toolbar">
           <button id="copyBtn" class="primary" type="button">Copy output</button>
           <button id="undoBtn" class="soft" type="button" disabled>Undo last word</button>
